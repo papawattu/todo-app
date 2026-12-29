@@ -1,27 +1,43 @@
-# todo-app
+# Todo App
 
-Simple web-based todo application.
+A basic CRUD todo web app in Go (stdlib only, no external dependencies).
+A single page lists todos; you can add a todo, mark one complete, and delete
+one. Todos live in an in-memory store — no auth, no database.
 
-**Dogfood target** for Coxswain Phase 9 (Adoption) — see
-`docs/PLAN-PHASE9-ADOPTION.md` in the coxswain repo.
+## Run
 
-## Status
+Requires Go (tested with go 1.26).
 
-Skeleton — the first real Coxswain Loop goal will build the basic CRUD todo app
-on top of this.
+```sh
+go run .
+```
 
-## First goal (A0)
+or
 
-Build a basic CRUD todo web app:
+```sh
+go build -o todoapp .
+./todoapp
+```
 
-- GET / — list todos (HTML page)
-- POST /todos — create a todo
-- DELETE /todos/{id} — delete a todo
-- Persistence: in-memory for v1 (SQLite for v2)
+The server listens on **http://localhost:8080** (documented port). Open that
+URL in a browser to use the app.
 
-Stack: pick the simplest that works (Python/FastAPI or Go/net/http). No auth in v1.
+## Test
 
-## Dogfood run evidence
+```sh
+go test ./...
+```
 
-Each run's evidence (loop.yaml, plan attempts, events, README) lands in the
-coxswain repo under `.samples/dogfood-real-<TS>/` — not in this repo.
+The test suite (`server_test.go`) exercises the add, list, complete and
+delete paths over HTTP using `net/http/httptest`.
+
+## API
+
+| Method | Path                    | Description                              |
+|--------|-------------------------|------------------------------------------|
+| GET    | `/`                     | Render the single-page todo list (HTML). |
+| POST   | `/todos`                | Create a todo (`text` form/query param or raw body). Returns 201 + the new id. |
+| POST   | `/todos/{id}/complete`  | Toggle a todo's done state. Redirects to `/` (303). |
+| POST   | `/todos/{id}/delete`    | Delete a todo. Redirects to `/` (303).   |
+| DELETE | `/todos/{id}`           | Delete a todo. Redirects to `/` (303).   |
+| GET    | `/todos/{id}`           | Return a todo as JSON.                    |
